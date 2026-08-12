@@ -12,12 +12,8 @@ import java.net.InetSocketAddress;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 public class ServerPages {
 
-    private static final Logger logger = LoggerFactory.getLogger(ServerPages.class);
     private static final int DEFAULT_PORT = 3535;
 
     private final HttpServer server;
@@ -37,7 +33,7 @@ public class ServerPages {
 
     public void start() {
         if (isRunning) {
-            logger.info("Server is already running.");
+            System.out.println("Server is already running.");
             return;
         }
 
@@ -51,16 +47,34 @@ public class ServerPages {
         server.setExecutor(null);
         server.start();
         isRunning = true;
-        logger.info("Server started on port: " + port);
+        System.out.println("Server started on port: " + port);
+
+        String path = routes.contains("/") ? "/" : routes.iterator().next();
 
         if (openInBrowser) {
-            BrowserUtils.openInBrowser("http://localhost:" + port);
+            BrowserUtils.openInBrowser("http://localhost:" + port + path);
         }
     }
 
     public void addPage(String path, Page page) {
+        if (isRunning) {
+            System.out.println("Cannot add page while server is running. Please stop the server first.");
+            return;
+        }
+
+        if (path == null || path.isEmpty()) {
+            System.out.println("Path cannot be null or empty.");
+            return;
+        }
+
+        if (!path.startsWith("/")) {
+            path = "/" + path;
+        } else {
+            path = path.replaceAll("/+", "/");
+        }
+
         if (routes.contains(path)) {
-            logger.info("Route already exists: " + path);
+            System.out.println("Route already exists: " + path);
             return;
         }
 

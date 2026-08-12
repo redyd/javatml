@@ -6,8 +6,8 @@ public class BrowserUtils {
 
     public static void openInBrowser(String url) {
         try {
-            Desktop desktop = java.awt.Desktop.getDesktop();
-            if (desktop.isSupported(java.awt.Desktop.Action.BROWSE)) {
+            Desktop desktop = Desktop.getDesktop();
+            if (desktop.isSupported(Desktop.Action.BROWSE)) {
                 desktop.browse(new java.net.URI(url));
             } else {
                 throw new UnsupportedOperationException(

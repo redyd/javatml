@@ -1,39 +1,37 @@
 package javatml.core;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.apache.commons.text.StringEscapeUtils;
-import org.apache.commons.text.StringSubstitutor;
 
 import javatml.utils.HtmlFileUtils;
 
 public class Page {
 
-    private static final Map<Class<? extends FileContent>, String> TAGS = Map.of(
-            Paragraph.class, "<p class=\"%classes%\">%content%</p>");
-
     private final List<FileContent> content;
-    private final List<FileContent> headerContent;
-    private final List<FileContent> footerContent;
+    private final Map<String, FileContent> ids;
 
     private String title;
 
     public Page() {
         this.content = new ArrayList<>();
-        this.headerContent = new ArrayList<>();
-        this.footerContent = new ArrayList<>();
+        this.ids = new HashMap<>();
 
         this.title = "New Page";
     }
 
     public void setTitle(String string) {
-        this.title = StringEscapeUtils.escapeHtml4(string);
+        this.title = string;
     }
 
     public void addContent(FileContent content) {
         this.content.add(content);
+        this.ids.put(content.getId(), content);
+    }
+
+    public void addContent(String content) {
+        this.content.add(new Paragraph(content));
     }
 
     public void generateAndOpenInBrowser() {
@@ -54,20 +52,7 @@ public class Page {
 
         builder.append("<main>\n");
         for (FileContent contentItem : content) {
-            String templatedTag = TAGS.get(contentItem.getClass());
-
-            if (templatedTag != null) {
-                StringSubstitutor sub = new StringSubstitutor(Map.of(
-                        "classes", contentItem.getClassesAsString(),
-                        "content", contentItem.text()));
-                        
-                sub.setVariablePrefix("%");
-                sub.setVariableSuffix("%");
-
-                builder.append(sub.replace(templatedTag));
-
-                // TODO: reccursive handling for nested content
-            }
+            builder.append(contentItem.generateHtml()).append("\n");
         }
         builder.append("</main>\n");
 

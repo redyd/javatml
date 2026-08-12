@@ -3,14 +3,24 @@ package javatml.core;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.text.StringEscapeUtils;
-
 public abstract class FileContent {
 
     private final List<String> classes;
+    private final String id;
 
     public FileContent() {
+        this("");
+    }
+
+    public FileContent(String id) {
+        this.id = id;
         this.classes = new ArrayList<>();
+    }
+
+    public abstract String generateHtml();
+
+    public String getId() {
+        return id;
     }
 
     public List<String> getClasses() {
@@ -22,8 +32,6 @@ public abstract class FileContent {
     }
 
     public void addClass(String className) {
-        classes.add(StringEscapeUtils.escapeHtml4(className));
+        classes.add(className);
     }
-
-    public abstract String text();
 }
