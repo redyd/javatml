@@ -1,10 +1,14 @@
 package javatml.core;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javatml.utils.BrowserUtils;
 import javatml.utils.HtmlFileUtils;
 
 public class Page {
@@ -13,16 +17,27 @@ public class Page {
     private final Map<String, FileContent> ids;
 
     private String title;
+    private boolean autoStyle;
+    private String stylePath;
 
     public Page() {
         this.content = new ArrayList<>();
         this.ids = new HashMap<>();
-
         this.title = "New Page";
+        this.autoStyle = true;
     }
 
     public void setTitle(String string) {
         this.title = string;
+    }
+
+    public void deactivateAutoStyle() {
+        this.autoStyle = false;
+    }
+
+    public void setStyleFile(Path path) {
+        this.autoStyle = false;
+        this.stylePath = path;
     }
 
     public void addContent(FileContent content) {
@@ -35,16 +50,22 @@ public class Page {
     }
 
     public void generateAndOpenInBrowser() {
-        String htmlContent = buildHtml();
-        HtmlFileUtils.writeToTempFileAndOpenInBrowser(htmlContent);
+        String htmlContent = buildHtml("");
+        Path dir = HtmlFileUtils.createTempDirectory();
+        File file = HtmlFileUtils.writeToFile(Path.of(dir, "javatml"), htmlContent);
+        BrowserUtils.openInBrowser(file.toURI().toString());
     }
 
-    public String buildHtml() {
+    public String buildHtml(String stylePath) {
         StringBuilder builder = new StringBuilder();
+
         builder.append("<!DOCTYPE html>\n");
         builder.append("<html>\n");
 
         builder.append("<head>\n");
+        if (this.autoStyle) {
+            builder.append("<link rel=\"stylesheet\" href=\"" + stylePath + "\">\n");
+        }
         builder.append("<title>").append(title).append("</title>\n");
         builder.append("</head>\n");
 
