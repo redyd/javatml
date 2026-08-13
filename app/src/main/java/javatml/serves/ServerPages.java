@@ -1,16 +1,18 @@
 package javatml.serves;
 
-import com.sun.net.httpserver.HttpServer;
-
-import javatml.core.Page;
-import javatml.utils.BrowserUtils;
-
-import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.util.HashSet;
 import java.util.Set;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import javatml.core.Page;
+import javatml.core.Paragraph;
+import javatml.utils.BrowserUtils;
+import javatml.utils.Tracer;
 
 /**
  * ServerPages
@@ -86,21 +88,21 @@ public class ServerPages extends ServingPagesBase {
     @Override
     public void run() {
         if (isRunning) {
-            System.out.println("Server is already running.");
+            Tracer.ERROR("Server is already running.");
             return;
         }
 
         if (routes.isEmpty()) {
             Page defaultPage = new Page();
             defaultPage.setTitle("Default Page");
-            defaultPage.addContent(new javatml.core.Paragraph("Welcome to the default page! Try adding some content."));
+            defaultPage.addContent(new Paragraph("Welcome to the default page! Try adding some content."));
             append("/", defaultPage);
         }
 
         server.setExecutor(null);
         server.start();
         isRunning = true;
-        System.out.println("Server started on port: " + port);
+        Tracer.INFO("Server started on port: " + port);
 
         String path = routes.contains("/") ? "/" : routes.iterator().next();
 
@@ -112,12 +114,12 @@ public class ServerPages extends ServingPagesBase {
     @Override
     public void append(String path, Page page) {
         if (isRunning) {
-            System.out.println("Cannot add page while server is running. Please stop the server first.");
+            Tracer.ERROR("Cannot add page while server is running. Please stop the server first.");
             return;
         }
 
         if (path == null || path.isEmpty()) {
-            System.out.println("Path cannot be null or empty.");
+            Tracer.ERROR("Path cannot be null or empty.");
             return;
         }
 
@@ -128,7 +130,7 @@ public class ServerPages extends ServingPagesBase {
         }
 
         if (routes.contains(path)) {
-            System.out.println("Route already exists: " + path);
+            Tracer.ERROR("Route already exists: " + path);
             return;
         }
 

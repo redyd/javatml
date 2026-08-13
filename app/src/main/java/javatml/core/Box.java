@@ -25,7 +25,7 @@ public class Box extends FileContent {
         StringBuilder builder = new StringBuilder();
 
         for (FileContent element : children) {
-            builder.append(element.generateHtml());
+            builder.append(element.generateHtml()).append("\n");
         }
 
         return String.format("<div %s %s>\n%s\n</div>\n", htmlFormatedId(), htmlFormatedClasses(), builder.toString()); 
