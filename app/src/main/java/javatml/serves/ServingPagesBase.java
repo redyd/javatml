@@ -6,7 +6,7 @@ import javatml.utils.ResourceLoader;
 
 public abstract class ServingPagesBase implements ServingPages {
 
-    private String styles;
+    protected String styles;
 
     public ServingPagesBase() {
         try {

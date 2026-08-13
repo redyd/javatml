@@ -5,13 +5,12 @@ public class Paragraph extends FileContent {
     private static final String HTML = "<p class=\"%classes%\">%content%</p>";
     private String text;
 
-    public Paragraph(String id, String text) {
-        super(id);
-        this.text = text;
+    public Paragraph(String text) {
+        this(null, text);
     }
 
-    public Paragraph(String text) {
-        super();
+    public Paragraph(String id, String text) {
+        super(id);
         this.text = text;
     }
 

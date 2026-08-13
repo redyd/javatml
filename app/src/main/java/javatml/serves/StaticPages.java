@@ -1,13 +1,13 @@
 package javatml.serves;
 
+import java.io.Console;
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.KeyStore.Entry;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.Optional;
 
 import javatml.core.Page;
 import javatml.utils.BrowserUtils;
@@ -29,7 +29,7 @@ public class StaticPages extends ServingPagesBase {
     private final Map<String, Page> pages;
 
     public StaticPages() {
-        this.pages = new HashMap<>();
+        this.pages = new LinkedHashMap<>();
     }
 
     @Override
@@ -47,15 +47,32 @@ public class StaticPages extends ServingPagesBase {
     @Override
     public void run() {
         // get an available directory
-        Path file = HtmlFileUtils.createTempDirectory();
+        Optional<Page> maybeFirst = this.pages.values().stream().findFirst();
+        if (maybeFirst.isEmpty()) {
+            System.out.println("Does not contains page.");
+            return;
+        }
+        Page first = maybeFirst.get();
 
+        Path path = HtmlFileUtils.createTempDirectory();
+        String template = HtmlFileUtils.getTemplate();
+        
+        // inject main
+        StringBuilder builder = new StringBuilder();
+        pages.forEach((name, page) -> {
+            builder.append(page.buildMain());
+        });
+        template = template.replace("%MAIN%", builder.toString());
+        
         // inject header and JS
+        String head = String.format("""
+                <title>%s</title>
+                """, first.getTitle(), this.styles);
 
-        // inject body
-
-        String htmlContent = buildHtml("");
-        Path dir = HtmlFileUtils.createTempDirectory();
-        File file = HtmlFileUtils.writeToFile(Path.of(dir, "javatml"), htmlContent);
+        template.replace("%HEAD%", head);
+        
+        // create and open
+        File file = HtmlFileUtils.writeToFile(path.resolve("index.html"), template);
         BrowserUtils.openInBrowser(file.toURI().toString());
     }
 

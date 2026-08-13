@@ -10,9 +10,7 @@ public class App {
     public static void main(String[] args) throws IOException {
         StaticPages server = new StaticPages();
 
-        Page page = new Page();
-        page.setTitle("My HTML File");
-
+        Page page = new Page("My HTML File");
         page.addContent("This is a new text");
         
         server.append("home", page);

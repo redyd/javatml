@@ -2,6 +2,9 @@ package javatml.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+
+import javatml.utils.HtmlPathCleaner;
 
 public abstract class FileContent {
 
@@ -9,11 +12,15 @@ public abstract class FileContent {
     private final String id;
 
     public FileContent() {
-        this("");
+        this(null);
     }
 
     public FileContent(String id) {
-        this.id = id;
+        if (id == null) {
+            id = UUID.randomUUID().toString();
+        }
+
+        this.id = HtmlPathCleaner.clean(id);
         this.classes = new ArrayList<>();
     }
 
@@ -21,6 +28,15 @@ public abstract class FileContent {
 
     public String getId() {
         return id;
+    }
+
+    public String htmlFormatedId() {
+        return "id=" + this.id + "";
+    }
+
+    public String htmlFormatedClasses() {
+        String classes = getClassesAsString();
+        return classes.isBlank() ? "" : "class=\"" + classes + "\"";
     }
 
     public List<String> getClasses() {

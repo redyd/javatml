@@ -16,7 +16,8 @@ public class HtmlFileUtils {
      * - %MAIN%
      * - %FOOTER%
      */
-    public static final String HTML_TEMPLATE = """
+    public static final String getTemplate() {
+        return """
             <!DOCTYPE html>
             <html>
             
@@ -42,6 +43,7 @@ public class HtmlFileUtils {
 
             </html>
             """;
+    }
 
     /**
      * @param htmlContent
