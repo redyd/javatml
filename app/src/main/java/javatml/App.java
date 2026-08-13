@@ -3,20 +3,20 @@ package javatml;
 import java.io.IOException;
 
 import javatml.core.Page;
-import javatml.http.ServerPages;
+import javatml.serves.StaticPages;
 
 public class App {
 
     public static void main(String[] args) throws IOException {
-        ServerPages serverPages = new ServerPages();
+        StaticPages server = new StaticPages();
 
         Page page = new Page();
         page.setTitle("My HTML File");
 
         page.addContent("This is a new text");
         
-        serverPages.addPage("home", page);
-        serverPages.start();
+        server.append("home", page);
+        server.run();
     }
 
 }

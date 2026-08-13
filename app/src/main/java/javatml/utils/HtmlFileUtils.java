@@ -7,9 +7,41 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
-import javax.management.RuntimeErrorException;
-
 public class HtmlFileUtils {
+
+    /**
+     * HTML template, use and replace:
+     * - %HEAD%
+     * - %HEADER%
+     * - %MAIN%
+     * - %FOOTER%
+     */
+    public static final String HTML_TEMPLATE = """
+            <!DOCTYPE html>
+            <html>
+            
+                <head>
+                    %HEAD%
+                </head>
+
+                <body>
+
+                    <header>
+                        %HEADER%
+                    </header>
+
+                    <main>
+                        %MAIN%
+                    </main>
+
+                    <footer>
+                        %FOOTER%
+                    </footer>
+
+                </body>
+
+            </html>
+            """;
 
     /**
      * @param htmlContent

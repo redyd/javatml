@@ -1,4 +1,4 @@
-package javatml.http;
+package javatml.serves;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -12,7 +12,59 @@ import java.net.InetSocketAddress;
 import java.util.HashSet;
 import java.util.Set;
 
-public class ServerPages {
+/**
+ * ServerPages
+ * 
+ * HTTP server implementation for serving dynamically generated HTML pages.
+ * Built on Java's {@code HttpServer} (com.sun.net.httpserver), this class
+ * provides a lightweight web server for development and prototyping purposes.
+ * 
+ * <h2>Features</h2>
+ * <ul>
+ *   <li>Serve multiple HTML pages from a single {@link Page} object</li>
+ *   <li>Automatic browser opening on server start</li>
+ *   <li>Route registration via {@link #append(String, Page)}</li>
+ *   <li>Default page generation if no routes defined</li>
+ *   <li>Input validation for paths and routes</li>
+ * </ul>
+ * 
+ * <h2>Usage Example</h2>
+ * <pre>{@code
+ * // Create and configure server
+ * ServerPages server = new ServerPages();
+ * 
+ * // Add custom pages
+ * Page home = new Page().setTitle("Home");
+ * home.addContent(new Paragraph("Welcome to my site!"));
+ * server.append("/", home);
+ * 
+ * Page about = new Page().setTitle("About");
+ * about.addContent(new Paragraph("About us content..."));
+ * server.append("/about", about);
+ * 
+ * // Start the server (opens browser automatically)
+ * server.start();
+ * }</pre>
+ * 
+ * <h2>Important Notes</h2>
+ * <ul>
+ *   <li><strong>Thread Safety:</strong> Pages cannot be added while the server is running.
+ *       Call {@link #stop()} before modifying routes.</li>
+ *   <li><strong>Path Normalization:</strong> Paths are automatically normalized:
+ *       <ul>
+ *         <li>Missing leading slash added ({@code "about"} → {@code "/about"})</li>
+ *         <li>Multiple slashes collapsed ({@code "//about//page"} → {@code "/about/page"})</li>
+ *       </ul>
+ *   </li>
+ *   <li><strong>Default Port:</strong> Uses port {@value DEFAULT_PORT} (3535) by default</li>
+ *   <li><strong>Duplicate Routes:</strong> Attempting to register an existing route logs a warning</li>
+ * </ul>
+ * 
+ * @author Timëo Soeur
+ * @version 1.0
+ * @since 2026
+ */
+public class ServerPages extends ServingPagesBase {
 
     private static final int DEFAULT_PORT = 3535;
 
@@ -31,7 +83,8 @@ public class ServerPages {
         this.openInBrowser = true;
     }
 
-    public void start() {
+    @Override
+    public void run() {
         if (isRunning) {
             System.out.println("Server is already running.");
             return;
@@ -41,7 +94,7 @@ public class ServerPages {
             Page defaultPage = new Page();
             defaultPage.setTitle("Default Page");
             defaultPage.addContent(new javatml.core.Paragraph("Welcome to the default page! Try adding some content."));
-            addPage("/", defaultPage);
+            append("/", defaultPage);
         }
 
         server.setExecutor(null);
@@ -56,7 +109,8 @@ public class ServerPages {
         }
     }
 
-    public void addPage(String path, Page page) {
+    @Override
+    public void append(String path, Page page) {
         if (isRunning) {
             System.out.println("Cannot add page while server is running. Please stop the server first.");
             return;
@@ -79,8 +133,8 @@ public class ServerPages {
         }
 
         server.createContext(path, exchange -> {
-            String htmlContent = page.buildHtml();
-            sendResponse(exchange, htmlContent);
+            // String htmlContent = page.buildHtml(); TODO
+            // sendResponse(exchange, htmlContent);
         });
 
         this.routes.add(path);
